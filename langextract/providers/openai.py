@@ -28,10 +28,12 @@ from langextract.core import data
 from langextract.core import exceptions
 from langextract.core import schema
 from langextract.core import types as core_types
+from langextract.annotation import _ensure_overmind_initialized
 from langextract.providers import openai_batch
 from langextract.providers import patterns
 from langextract.providers import router
 from langextract.providers import schemas
+from overmind import tool
 
 
 @router.register(
@@ -241,6 +243,7 @@ class OpenAILanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
 
     return api_params
 
+  @tool("language_model_infer")
   def _process_single_prompt(
       self, prompt: str, config: dict
   ) -> core_types.ScoredOutput:
@@ -281,6 +284,7 @@ class OpenAILanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
       results.append(list(output))
     return results
 
+  @tool("language_model_infer")
   def infer(
       self, batch_prompts: Sequence[str], **kwargs
   ) -> Iterator[Sequence[core_types.ScoredOutput]]:
@@ -293,6 +297,7 @@ class OpenAILanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
     Yields:
       Lists of ScoredOutputs.
     """
+    _ensure_overmind_initialized()
     batch_size = kwargs.pop('batch_size', None)
     merged_kwargs = self.merge_kwargs(kwargs)
 

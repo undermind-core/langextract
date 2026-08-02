@@ -44,6 +44,7 @@ from google.api_core import exceptions as google_exceptions
 from google.cloud import storage
 
 from langextract.core import exceptions
+from overmind import tool
 
 _MIME_TYPE_JSON = "application/json"
 _DEFAULT_LOCATION = "us-central1"
@@ -704,6 +705,7 @@ def _extract_from_file(
   return [outputs_by_idx.get(i, "") for i in range(expected_count)]
 
 
+@tool("language_model_infer")
 def infer_batch(
     client: genai.Client,
     model_id: str,

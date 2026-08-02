@@ -30,6 +30,7 @@ import time
 from typing import Any
 
 from langextract.core import exceptions
+from overmind import tool
 
 _DEFAULT_ENDPOINT = '/v1/chat/completions'
 _DEFAULT_COMPLETION_WINDOW = '24h'
@@ -344,6 +345,7 @@ def _collect_outputs_from_jsonl(
       errors.append(f'{cid}: {e}')
 
 
+@tool("language_model_infer")
 def infer_batch(
     *,
     client: Any,

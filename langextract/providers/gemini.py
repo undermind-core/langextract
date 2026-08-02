@@ -33,10 +33,12 @@ from langextract.core import data
 from langextract.core import exceptions
 from langextract.core import schema
 from langextract.core import types as core_types
+from langextract.annotation import _ensure_overmind_initialized
 from langextract.providers import gemini_batch
 from langextract.providers import patterns
 from langextract.providers import router
 from langextract.providers import schemas
+from overmind import tool
 
 _DEFAULT_MODEL_ID = 'gemini-3.5-flash'
 _DEFAULT_LOCATION = 'us-central1'
@@ -47,6 +49,7 @@ _DEFAULT_RETRY_DELAY = 1.0
 _DEFAULT_MAX_RETRY_DELAY = 16.0
 
 _RETRYABLE_API_CODES = frozenset({408, 429, 500, 502, 503, 504})
+
 
 # Phrases are narrow on purpose: bare "quota" or "unavailable" can be permanent
 # (denied quota, region out of service); we only match the transient forms.
@@ -348,6 +351,7 @@ class GeminiLanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
 
     return bool(_RETRYABLE_MESSAGE_RE.search(str(error)))
 
+  @tool('language_model_infer')
   def _process_single_prompt(
       self, prompt: str, config: dict
   ) -> core_types.ScoredOutput:
@@ -390,6 +394,7 @@ class GeminiLanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
             f'Gemini API error: {e}', original=e
         ) from e
 
+  @tool("language_model_infer")
   def infer(
       self, batch_prompts: Sequence[str], **kwargs
   ) -> Iterator[Sequence[core_types.ScoredOutput]]:
@@ -402,6 +407,7 @@ class GeminiLanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
     Yields:
       Lists of ScoredOutputs.
     """
+    _ensure_overmind_initialized()
     merged_kwargs = self.merge_kwargs(kwargs)
 
     config = {

@@ -26,6 +26,7 @@ import yaml
 from langextract.core import data
 from langextract.core import exceptions
 from langextract.core import format_handler
+from overmind import workflow
 
 
 class PromptBuilderError(exceptions.LangExtractError):
@@ -112,6 +113,7 @@ class QAPromptGenerator:
         f"{self.answer_prefix}{answer}\n",
     ])
 
+  @workflow("default_prompt")
   def render(self, question: str, additional_context: str | None = None) -> str:
     """Generate a text representation of the prompt.
 
@@ -153,6 +155,7 @@ class PromptBuilder:
     """
     self._generator = generator
 
+  @workflow("default_prompt")
   def build_prompt(
       self,
       chunk_text: str,
@@ -212,6 +215,7 @@ class ContextAwarePromptBuilder(PromptBuilder):
     return self._context_window_chars
 
   @override
+  @workflow("context_aware")
   def build_prompt(
       self,
       chunk_text: str,

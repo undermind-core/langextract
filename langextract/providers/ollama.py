@@ -98,8 +98,10 @@ from langextract.core import exceptions
 from langextract.core import format_handler as fh
 from langextract.core import schema
 from langextract.core import types as core_types
+from langextract.annotation import _ensure_overmind_initialized
 from langextract.providers import patterns
 from langextract.providers import router
+from overmind import tool
 
 # Ollama defaults
 _OLLAMA_DEFAULT_MODEL_URL = 'http://localhost:11434'
@@ -263,6 +265,7 @@ class OllamaLanguageModel(base_model.BaseLanguageModel):
       kwargs['timeout'] = timeout
     self._extra_kwargs = kwargs or {}
 
+  @tool("language_model_infer")
   def infer(
       self, batch_prompts: Sequence[str], **kwargs
   ) -> Iterator[Sequence[core_types.ScoredOutput]]:
@@ -275,6 +278,7 @@ class OllamaLanguageModel(base_model.BaseLanguageModel):
     Yields:
       Lists of ScoredOutputs.
     """
+    _ensure_overmind_initialized()
     combined_kwargs = dict(self.merge_kwargs(kwargs))
     # LangExtract consumes final structured output, not Ollama reasoning traces.
     combined_kwargs.setdefault('think', False)
@@ -473,6 +477,7 @@ class OllamaLanguageModel(base_model.BaseLanguageModel):
     msg = f'Bad status code from Ollama: {response.status_code}'
     raise exceptions.InferenceRuntimeError(msg, provider='Ollama')
 
+  @tool("language_model_infer")
   def _ollama_gpt_oss_chat_query(
       self,
       prompt: str,
@@ -537,6 +542,7 @@ class OllamaLanguageModel(base_model.BaseLanguageModel):
         api_url, payload, request_timeout, num_threads, model
     )
 
+  @tool("language_model_infer")
   def _ollama_query(
       self,
       prompt: str,

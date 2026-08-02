@@ -41,6 +41,18 @@ from langextract.core import data
 from langextract.core import exceptions
 from langextract.core import format_handler as fh
 from langextract.core import tokenizer as tokenizer_lib
+from overmind import entry_point, init, set_agent_name, workflow
+
+_OVERMIND_INITIALIZED = False
+
+
+def _ensure_overmind_initialized() -> None:
+  global _OVERMIND_INITIALIZED
+  if _OVERMIND_INITIALIZED:
+    return
+  init(service_name="langextract", providers=["google"])
+  set_agent_name("Structured Information Extractor")
+  _OVERMIND_INITIALIZED = True
 
 
 def _merge_non_overlapping_extractions(
@@ -205,7 +217,9 @@ class Annotator:
     logging.debug(
         "Annotator initialized with format_handler: %s", format_handler
     )
+    _ensure_overmind_initialized()
 
+  @entry_point("Structured Information Extractor")
   def annotate_documents(
       self,
       documents: Iterable[data.Document],
@@ -282,6 +296,7 @@ class Annotator:
           **kwargs,
       )
 
+  @workflow("single_pass")
   def _annotate_documents_single_pass(
       self,
       documents: Iterable[data.Document],
@@ -444,6 +459,7 @@ class Annotator:
 
     yield from _emit_docs_iter(keep_last_doc=False)
 
+  @workflow("multi_pass")
   def _annotate_documents_sequential_passes(
       self,
       documents: Iterable[data.Document],
@@ -529,6 +545,7 @@ class Annotator:
 
     logging.info("Sequential extraction passes completed.")
 
+  @entry_point("annotate_text")
   def annotate_text(
       self,
       text: str,

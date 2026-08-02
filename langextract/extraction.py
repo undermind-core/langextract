@@ -22,6 +22,7 @@ import typing
 import warnings
 
 from langextract import annotation
+from langextract.annotation import _ensure_overmind_initialized
 from langextract import factory
 from langextract import io
 from langextract import prompt_validation as pv
@@ -34,6 +35,7 @@ from langextract.core import format_handler as fh
 from langextract.core import output_schema as output_schema_lib
 from langextract.core import tokenizer as tokenizer_lib
 from langextract.core import types as core_types
+from overmind import entry_point
 
 
 def _has_preconfigured_output_schema(model: typing.Any) -> bool:
@@ -42,6 +44,7 @@ def _has_preconfigured_output_schema(model: typing.Any) -> bool:
   )
 
 
+@entry_point("extract")
 def extract(
     text_or_documents: str | Iterable[data.Document],
     prompt_description: str | None = None,
@@ -197,6 +200,7 @@ def extract(
         fails.
       pv.PromptAlignmentError: If validation fails in ERROR mode.
   """
+  _ensure_overmind_initialized()
   schema_active = output_schema is not None or _has_preconfigured_output_schema(
       model
   )
