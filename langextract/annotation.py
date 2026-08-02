@@ -31,7 +31,10 @@ import time
 from typing import DefaultDict
 
 from absl import logging
+from overmind import entry_point
+from overmind import tool
 
+from langextract import telemetry as _telemetry  # noqa: F401
 from langextract import chunking
 from langextract import progress
 from langextract import prompting
@@ -206,6 +209,11 @@ class Annotator:
         "Annotator initialized with format_handler: %s", format_handler
     )
 
+  @tool("language_model.infer")
+  def _language_model_infer(self, batch_prompts, **kwargs):
+    return self._language_model.infer(batch_prompts=batch_prompts, **kwargs)
+
+  @entry_point("Structured Information Extractor")
   def annotate_documents(
       self,
       documents: Iterable[data.Document],
@@ -389,7 +397,7 @@ class Annotator:
           except AttributeError:
             pass
 
-        outputs = self._language_model.infer(batch_prompts=prompts, **kwargs)
+        outputs = self._language_model_infer(prompts, **kwargs)
         if not isinstance(outputs, list):
           outputs = list(outputs)
 

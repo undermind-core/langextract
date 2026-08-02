@@ -24,6 +24,7 @@ import importlib
 import sys
 from typing import Any, Dict
 
+from langextract import telemetry as _telemetry  # noqa: F401
 from langextract import visualization
 from langextract.extraction import extract as extract_func
 

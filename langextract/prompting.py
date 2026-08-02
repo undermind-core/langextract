@@ -20,9 +20,11 @@ import json
 import pathlib
 
 import pydantic
+from overmind import workflow
 from typing_extensions import override
 import yaml
 
+from langextract import telemetry as _telemetry  # noqa: F401
 from langextract.core import data
 from langextract.core import exceptions
 from langextract.core import format_handler
@@ -153,6 +155,7 @@ class PromptBuilder:
     """
     self._generator = generator
 
+  @workflow("standard")
   def build_prompt(
       self,
       chunk_text: str,
@@ -212,6 +215,7 @@ class ContextAwarePromptBuilder(PromptBuilder):
     return self._context_window_chars
 
   @override
+  @workflow("context_aware")
   def build_prompt(
       self,
       chunk_text: str,
