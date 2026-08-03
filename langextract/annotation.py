@@ -31,6 +31,7 @@ import time
 from typing import DefaultDict
 
 from absl import logging
+from overmind import entry_point, init, set_agent_name, tool, workflow
 
 from langextract import chunking
 from langextract import progress
@@ -41,6 +42,9 @@ from langextract.core import data
 from langextract.core import exceptions
 from langextract.core import format_handler as fh
 from langextract.core import tokenizer as tokenizer_lib
+
+init(service_name="langextract", providers=["google"])
+set_agent_name("Structured Information Extractor")
 
 
 def _merge_non_overlapping_extractions(
@@ -115,6 +119,7 @@ def _extractions_overlap(
   return start1 < end2 and start2 < end1
 
 
+@tool("chunk_documents")
 def _document_chunk_iterator(
     documents: Iterable[data.Document],
     max_char_buffer: int,
@@ -206,6 +211,7 @@ class Annotator:
         "Annotator initialized with format_handler: %s", format_handler
     )
 
+  @entry_point("Structured Information Extractor")
   def annotate_documents(
       self,
       documents: Iterable[data.Document],
@@ -389,9 +395,7 @@ class Annotator:
           except AttributeError:
             pass
 
-        outputs = self._language_model.infer(batch_prompts=prompts, **kwargs)
-        if not isinstance(outputs, list):
-          outputs = list(outputs)
+        outputs = self._infer(prompts, **kwargs)
 
         for text_chunk, scored_outputs in zip(batch, outputs):
           if not isinstance(scored_outputs, list):
@@ -444,6 +448,14 @@ class Annotator:
 
     yield from _emit_docs_iter(keep_last_doc=False)
 
+  @tool("infer")
+  def _infer(self, batch_prompts, **kwargs):
+    outputs = self._language_model.infer(batch_prompts=batch_prompts, **kwargs)
+    if not isinstance(outputs, list):
+      outputs = list(outputs)
+    return outputs
+
+  @workflow("multi_pass")
   def _annotate_documents_sequential_passes(
       self,
       documents: Iterable[data.Document],

@@ -23,6 +23,8 @@ import pydantic
 from typing_extensions import override
 import yaml
 
+from overmind import tool, workflow
+
 from langextract.core import data
 from langextract.core import exceptions
 from langextract.core import format_handler
@@ -153,6 +155,8 @@ class PromptBuilder:
     """
     self._generator = generator
 
+  @tool("build_prompt")
+  @workflow("standard")
   def build_prompt(
       self,
       chunk_text: str,
@@ -212,6 +216,8 @@ class ContextAwarePromptBuilder(PromptBuilder):
     return self._context_window_chars
 
   @override
+  @tool("build_prompt")
+  @workflow("context_aware")
   def build_prompt(
       self,
       chunk_text: str,
