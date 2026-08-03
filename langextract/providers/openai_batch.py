@@ -29,6 +29,8 @@ import logging
 import time
 from typing import Any
 
+from overmind import SpanType, observe
+
 from langextract.core import exceptions
 
 _DEFAULT_ENDPOINT = '/v1/chat/completions'
@@ -344,6 +346,7 @@ def _collect_outputs_from_jsonl(
       errors.append(f'{cid}: {e}')
 
 
+@observe("OpenAI batch LLM utility", type=SpanType.LLM)
 def infer_batch(
     *,
     client: Any,

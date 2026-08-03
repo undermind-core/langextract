@@ -90,6 +90,7 @@ from urllib.parse import urlparse
 import warnings
 
 import requests
+from overmind import SpanType, observe
 
 # Import from core modules directly
 from langextract.core import base_model
@@ -473,6 +474,7 @@ class OllamaLanguageModel(base_model.BaseLanguageModel):
     msg = f'Bad status code from Ollama: {response.status_code}'
     raise exceptions.InferenceRuntimeError(msg, provider='Ollama')
 
+  @observe("Ollama gpt-oss chat LLM call", type=SpanType.LLM)
   def _ollama_gpt_oss_chat_query(
       self,
       prompt: str,
@@ -537,6 +539,7 @@ class OllamaLanguageModel(base_model.BaseLanguageModel):
         api_url, payload, request_timeout, num_threads, model
     )
 
+  @observe("Ollama generate LLM call", type=SpanType.LLM)
   def _ollama_query(
       self,
       prompt: str,

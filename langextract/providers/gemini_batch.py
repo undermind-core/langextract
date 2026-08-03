@@ -43,6 +43,8 @@ from google import genai
 from google.api_core import exceptions as google_exceptions
 from google.cloud import storage
 
+from overmind import SpanType, observe
+
 from langextract.core import exceptions
 
 _MIME_TYPE_JSON = "application/json"
@@ -704,6 +706,7 @@ def _extract_from_file(
   return [outputs_by_idx.get(i, "") for i in range(expected_count)]
 
 
+@observe("Gemini batch LLM utility", type=SpanType.LLM)
 def infer_batch(
     client: genai.Client,
     model_id: str,

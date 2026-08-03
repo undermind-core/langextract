@@ -23,6 +23,8 @@ import logging
 from typing import Any, Iterator, Sequence
 import warnings
 
+from overmind import SpanType, observe
+
 from langextract.core import base_model
 from langextract.core import data
 from langextract.core import exceptions
@@ -241,6 +243,7 @@ class OpenAILanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
 
     return api_params
 
+  @observe("OpenAI single-prompt LLM call", type=SpanType.LLM)
   def _process_single_prompt(
       self, prompt: str, config: dict
   ) -> core_types.ScoredOutput:

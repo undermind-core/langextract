@@ -27,7 +27,7 @@ import time
 from typing import Any, Final, Iterator, Sequence
 
 from absl import logging
-from overmind import tool
+from overmind import SpanType, observe, tool
 
 from langextract.core import base_model
 from langextract.core import data
@@ -349,6 +349,7 @@ class GeminiLanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
 
     return bool(_RETRYABLE_MESSAGE_RE.search(str(error)))
 
+  @observe("Gemini single-prompt LLM call", type=SpanType.LLM)
   def _process_single_prompt(
       self, prompt: str, config: dict
   ) -> core_types.ScoredOutput:
