@@ -23,7 +23,7 @@ import logging
 from typing import Any, Iterator, Sequence
 import warnings
 
-from overmind import SpanType, observe
+from overmind import SpanType, observe, tool
 
 from langextract.core import base_model
 from langextract.core import data
@@ -284,6 +284,7 @@ class OpenAILanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
       results.append(list(output))
     return results
 
+  @tool("infer")
   def infer(
       self, batch_prompts: Sequence[str], **kwargs
   ) -> Iterator[Sequence[core_types.ScoredOutput]]:

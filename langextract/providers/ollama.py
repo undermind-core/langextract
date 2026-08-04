@@ -90,7 +90,7 @@ from urllib.parse import urlparse
 import warnings
 
 import requests
-from overmind import SpanType, observe
+from overmind import SpanType, observe, tool
 
 # Import from core modules directly
 from langextract.core import base_model
@@ -264,6 +264,7 @@ class OllamaLanguageModel(base_model.BaseLanguageModel):
       kwargs['timeout'] = timeout
     self._extra_kwargs = kwargs or {}
 
+  @tool("infer")
   def infer(
       self, batch_prompts: Sequence[str], **kwargs
   ) -> Iterator[Sequence[core_types.ScoredOutput]]:
