@@ -24,8 +24,12 @@ import importlib
 import sys
 from typing import Any, Dict
 
+import overmind
+
 from langextract import visualization
 from langextract.extraction import extract as extract_func
+
+overmind.init(service_name="langextract", providers=[])
 
 __all__ = [
     # Public convenience functions (thin wrappers)

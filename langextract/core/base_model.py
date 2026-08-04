@@ -21,6 +21,7 @@ import json
 from typing import Any, Mapping
 
 import yaml
+from overmind import tool
 
 from langextract.core import exceptions
 from langextract.core import schema
@@ -167,6 +168,7 @@ class BaseLanguageModel(abc.ABC):
     incoming = dict(runtime_kwargs or {})
     return {**base, **incoming}
 
+  @tool("infer")
   @abc.abstractmethod
   def infer(
       self, batch_prompts: Sequence[str], **kwargs

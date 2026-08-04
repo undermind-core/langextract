@@ -27,6 +27,7 @@ import time
 from typing import Any, Final, Iterator, Sequence
 
 from absl import logging
+from overmind import tool
 
 from langextract.core import base_model
 from langextract.core import data
@@ -390,6 +391,7 @@ class GeminiLanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
             f'Gemini API error: {e}', original=e
         ) from e
 
+  @tool("infer")
   def infer(
       self, batch_prompts: Sequence[str], **kwargs
   ) -> Iterator[Sequence[core_types.ScoredOutput]]:
